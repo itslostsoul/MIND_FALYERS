@@ -38,3 +38,24 @@ async def verify(
     return card
 
 app.mount("/", StaticFiles(directory="../public", html=True), name="static")
+
+from pydantic import BaseModel
+from fastapi import HTTPException
+
+class AnalyzeTextRequest(BaseModel):
+    text: str
+
+@app.post("/analyze-text")
+async def analyze_text_endpoint(req: AnalyzeTextRequest):
+    if not req.text or not req.text.strip():
+        raise HTTPException(status_code=400, detail="Text cannot be empty")
+    if len(req.text) > 5000:
+        raise HTTPException(status_code=400, detail="Text exceeds 5000 characters limit")
+        
+    from orchestrator import analyze_text
+    try:
+        result = await analyze_text(req.text)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+

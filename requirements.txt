@@ -9,3 +9,4 @@ torch
 python-dotenv
 pillow
 python-telegram-bot
+beautifulsoup4
